@@ -152,25 +152,30 @@ def analyze_market_trends():
     }}
     """
     
-    try:
-    response = client.models.generate_content(
-    model=GEMINI_MODEL,
-    contents=prompt,
-    config={
-        "response_mime_type": "application/json"
-    }
-)
+        try:
+        response = client.models.generate_content(
+            model=GEMINI_MODEL,
+            contents=prompt,
+            config={
+                "response_mime_type": "application/json"
+            }
+        )
 
-cleaned_text = re.sub(
-    r"```json|```",
-    "",
-    response.text
-).strip()
+        cleaned_text = re.sub(
+            r"```json|```",
+            "",
+            response.text
+        ).strip()
 
-return json.loads(cleaned_text)
+        return json.loads(cleaned_text)
+
     except Exception as e:
         print(f"❌ AI 分析失败: {e}")
         raise RuntimeError("Gemini AI analysis failed") from e
+
+
+def process_citations(text):
+    """引用链接处理 (正则增强版)"""
 
 def process_citations(text):
     """引用链接处理 (正则增强版)"""
