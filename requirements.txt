@@ -1,5 +1,6 @@
-google-generativeai
+# Google Gemini new SDK
+google-genai>=2.0.0
 
+# RSS news parser
 feedparser
-
 
