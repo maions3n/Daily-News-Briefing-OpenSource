@@ -4,7 +4,7 @@ import smtplib
 import json
 import re
 import time
-import google.generativeai as genai
+from google import genai
 from email.mime.text import MIMEText
 from email.header import Header
 from datetime import datetime, timedelta
@@ -36,8 +36,11 @@ if not GEMINI_API_KEY:
     print("❌ 错误: 未找到 GEMINI_API_KEY 环境变量")
     exit(1)
 
-genai.configure(api_key=GEMINI_API_KEY)
-model = genai.GenerativeModel('gemini-2.5-flash')
+# Initialize the new Gemini SDK
+client = genai.Client(api_key=GEMINI_API_KEY)
+
+# Use the model recommended by the API error
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 def load_config():
     """从本地 JSON 文件读取配置"""
@@ -150,12 +153,24 @@ def analyze_market_trends():
     """
     
     try:
-        response = model.generate_content(prompt)
-        cleaned_text = re.sub(r"```json|```", "", response.text).strip()
-        return json.loads(cleaned_text)
+    response = client.models.generate_content(
+    model=GEMINI_MODEL,
+    contents=prompt,
+    config={
+        "response_mime_type": "application/json"
+    }
+)
+
+cleaned_text = re.sub(
+    r"```json|```",
+    "",
+    response.text
+).strip()
+
+return json.loads(cleaned_text)
     except Exception as e:
         print(f"❌ AI 分析失败: {e}")
-        return None
+        raise RuntimeError("Gemini AI analysis failed") from e
 
 def process_citations(text):
     """引用链接处理 (正则增强版)"""
