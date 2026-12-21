@@ -152,7 +152,7 @@ def analyze_market_trends():
     }}
     """
     
-        try:
+    try:
         response = client.models.generate_content(
             model=GEMINI_MODEL,
             contents=prompt,
